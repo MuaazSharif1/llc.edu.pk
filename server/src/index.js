@@ -13,8 +13,7 @@ import crypto from 'crypto'
 import path from 'path'
 import fs from 'fs'
 import { fileURLToPath } from 'url'
-import { User, Program, Post, Faculty, Enquiry, Setting, Audit } from './models.js'
-
+import { User, Program, Post, Faculty, EventImage, Enquiry, Setting, Audit } from './models.js'
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(dir, '../../client/dist'), UP = path.join(dir, '../uploads')
 fs.mkdirSync(UP, { recursive: true })
@@ -55,13 +54,14 @@ const limit = (max, ms = 600000) => rateLimit({ windowMs: ms, max, standardHeade
 
 // ---------- Public API ----------
 app.get('/api/public/bootstrap', wrap(async (_, r) => {
-  const [programs, news, faculty, settings] = await Promise.all([
-    Program.find({ published: true }).sort('title').lean(), 
+  const [programs, news, faculty, eventImages, settings] = await Promise.all([
+    Program.find({ published: true }).sort('title').lean(),
     Post.find({ published: true }).select('-body').sort('-createdAt').limit(30).lean(),
-    Faculty.find({ published: true }).sort('name').lean(), 
+    Faculty.find({ published: true }).sort('name').lean(),
+    EventImage.find({ published: true }).sort('order -createdAt').lean(),
     Setting.findOne({ key: 'site' }).lean()
   ])
-  r.json({ programs, news, faculty, settings: settings || {} })
+  r.json({ programs, news, faculty, eventImages, settings: settings || {} })
 }))
 app.get('/api/public/posts/:slug', wrap(async (q, r) => { const p = await Post.findOne({ slug: q.params.slug, published: true }).lean(); p ? r.json(p) : r.status(404).json({ error: 'Not found' }) }))
 
@@ -328,6 +328,7 @@ const M = {
   program: { m: Program, roles: ['EDITOR'], sort: '-updatedAt', slug: 1, f: ['slug', 'title', 'level', 'summary', 'eligibility', 'curriculum', 'fees', ...seoF] },
   post: { m: Post, roles: ['EDITOR'], sort: '-createdAt', slug: 1, f: ['slug', 'title', 'type', 'excerpt', 'body', ...seoF] },
   faculty: { m: Faculty, roles: ['EDITOR'], sort: 'name', f: ['name', 'designation', 'bio', 'image', 'published'] },
+  eventImage: { m: EventImage, roles: ['EDITOR'], sort: 'order -createdAt', f: ['title', 'caption', 'image', 'order', 'published'] },
   enquiry: { m: Enquiry, roles: ['ADMISSIONS'], sort: '-createdAt', f: ['status', 'notes'], noCreate: 1 },
   user: { m: User, roles: ['ADMIN'], sort: 'email', f: ['email', 'name', 'role'] },
 }
@@ -342,6 +343,7 @@ const mdl = (q, r, n) => { const c = M[q.params.model]; if (!c) return r.status(
 const prep = async (q, create) => {
   const b = q.body || {}, d = pick(b, q.c.f)
   if (q.c.slug && (create || 'slug' in b)) d.slug = slugify(b.slug || b.title)
+  if (q.params.model === 'eventImage' && (d.order === '' || d.order === undefined)) d.order = 0
   if (q.params.model === 'user' && b.password) d.passwordHash = await bcrypt.hash(String(b.password), 10)
   return d
 }
