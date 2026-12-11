@@ -14,6 +14,7 @@ import path from 'path'
 import fs from 'fs'
 import { fileURLToPath } from 'url'
 import { User, Program, Post, Faculty, EventImage, Enquiry, Setting, Audit } from './models.js'
+
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(dir, '../../client/dist'), UP = path.join(dir, '../uploads')
 fs.mkdirSync(UP, { recursive: true })
@@ -41,7 +42,6 @@ app.use(cors({
   credentials: true
 }))
 
-// const wrap = f => (q, r, n) => Promise.resolve(f(q, r, n)).catch(e => { console.error(e); r.status(e.code === 11000 ? 400 : 500).json({ error: e.code === 11000 ? 'This slug/email already exists' : 'Server error' }) })
 const wrap = f => (q, r, n) =>
   Promise.resolve(f(q, r, n)).catch(e => {
     console.error('API ERROR:', e)
