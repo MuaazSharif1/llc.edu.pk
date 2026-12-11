@@ -5,6 +5,7 @@ const C = {
   program: { l: 'Programs', r: ['EDITOR'], s: 'title', f: [['title'], ['slug'], ['level', 'select', ['undergrad', 'postgrad', 'short']], ['summary', 'area'], ['eligibility', 'area'], ['curriculum', 'area'], ['fees', 'area'], ['image', 'image'], ['seoTitle'], ['seoDescription'], ['published', 'check']] },
   post: { l: 'News & Events', r: ['EDITOR'], s: 'title', f: [['title'], ['slug'], ['type', 'select', ['NEWS', 'EVENT', 'NOTICE']], ['excerpt', 'area'], ['body', 'area'], ['image', 'image'], ['seoTitle'], ['seoDescription'], ['published', 'check']] },
   faculty: { l: 'Faculty', r: ['EDITOR'], s: 'name', f: [['name'], ['designation'], ['bio', 'area'], ['image', 'image'], ['published', 'check']] },
+  eventImage: { l: 'Event Images', r: ['EDITOR'], s: 'title', f: [['title'], ['caption'], ['image', 'image'], ['order'], ['published', 'check']] },
   settings: { l: 'Site settings', r: ['EDITOR'], f: [['announcement'], ['phone'], ['email'], ['address'], ['about', 'area']] },
   user: { l: 'Users', r: [], s: 'email', f: [['name'], ['email'], ['role', 'select', ['ADMIN', 'EDITOR', 'ADMISSIONS']], ['password']] },
   audit: { l: 'Activity log', r: [] },
@@ -96,10 +97,10 @@ function Dashboard({ me, setMe }) {
           <td><button className="btn p sm" onClick={() => save({ status: r.status, notes: r.notes }, r._id)}>Save</button></td></tr>)}
         {!shown.length && <tr><td colSpan={6}>No enquiries found.</td></tr>}</tbody></table></>}
     {isList && <>
-      <button className="btn p sm" onClick={() => setF({ published: false })}>+ New</button>
+      <button className="btn p sm" onClick={() => setF({ published: tab === 'eventImage' })}>+ New</button>
       {f && <form onSubmit={e => { e.preventDefault(); save(f, f._id) }}><Fields fields={c.f} f={f} setF={setF} up={up} />
         <div className="row"><button className="btn p sm">Save</button><button type="button" className="btn o sm" onClick={() => setF(null)}>Cancel</button></div></form>}
-      <table><tbody>{rows.map(r => <tr key={r._id}><td>{r[c.s]}</td><td>{tab === 'user' ? r.role : r.published ? 'Published' : 'Draft'}</td>
+      <table><tbody>{rows.map(r => <tr key={r._id}><td>{tab === 'eventImage' && r.image && <img className="thumb" src={r.image} alt="" style={{ height: 42, marginRight: 10, verticalAlign: 'middle' }} />}{r[c.s] || (tab === 'eventImage' ? 'Event Image' : 'Untitled')}</td><td>{tab === 'user' ? r.role : r.published ? 'Published' : 'Draft'}</td>
         <td><button className="btn o sm" onClick={() => setF({ ...r, password: '' })}>Edit</button> <button className="btn o sm" onClick={() => del(r._id)}>Delete</button></td></tr>)}</tbody></table></>}
   </div>
 }
