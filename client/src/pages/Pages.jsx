@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Hero, Programs, Practice, Faculty, Admissions, News, Contact } from './Home'
+import { Hero, EventGallery, Programs, Practice, Faculty, Admissions, News, Contact } from './Home'
 import Leadership from '../components/Leadership'
 import Brochure from '../components/Brochure'
 import { useData } from '../DataContext'
 import ContactLayout from '../components/ContactLayout'
 import { api, useSEO } from '../api'
 const Banner = ({ t, d }) => <div className="banner"><div className="wrap"><p className="eyebrow">Lahore Law College</p><h1>{t}</h1>{d && <p className="lead">{d}</p>}</div></div>
-export const HomePage = () => <><Hero /><Programs /><Leadership /><Practice /><Faculty /><Admissions /><News /><Brochure /><Contact /></>
+export const HomePage = () => <><Hero /><EventGallery /><Programs /><Leadership /><Practice /><Faculty /><Admissions /><News /><Brochure /><Contact /></>
 export const ProgramsPage = () => { useSEO('Law Programs', 'Explore LL.B, LL.M and short law programs at Lahore Law College.'); return <><Banner t="Our Programs" d="Find the law program that fits your goals." /><Programs /></> }
 export const AdmissionsPage = () => { useSEO('Admissions', 'How to apply to Lahore Law College: steps, requirements and enquiry form.'); return <><Banner t="Admissions" /><Admissions /><Contact /></> }
 export const NewsPage = () => { useSEO('News & Events', 'Latest news, events and notices from Lahore Law College.'); return <><Banner t="News & Events" /><News limit={99} /></> }
