@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import AdmissionSteps from '../components/AdmissionSteps'
-import { Scale, Gavel, BookOpen, Users, Landmark, ArrowRight, CheckCircle2, Briefcase } from 'lucide-react'
+import { Scale, Gavel, BookOpen, Users, Landmark, ArrowRight, CheckCircle2, Briefcase, ChevronLeft, ChevronRight } from 'lucide-react'
 import { ArrowUpRight as ArrowUR, Newspaper as NewsIc, CalendarDays as CalIc, Megaphone as MegIc } from 'lucide-react'
 import { useData } from '../DataContext'
 const MLink = motion(Link)
@@ -54,6 +54,93 @@ export function Hero() {
       <motion.div variants={fade} className="dots">{HERO_IMAGES.map((_, n) => <button key={n} aria-label={`Show slide ${n + 1}`} className={n === i ? 'on' : ''} onClick={() => setI(n)} />)}</motion.div>
     </View>
   </section>
+}export function EventGallery() {
+  const { eventImages } = useData()
+  const images = (eventImages || []).filter(x => x.image)
+  const [i, setI] = useState(0)
+
+  useEffect(() => {
+    if (!images.length) return
+    images.forEach(item => { const im = new Image(); im.src = item.image })
+  }, [images])
+
+  useEffect(() => {
+    if (i >= images.length) setI(0)
+  }, [images.length, i])
+
+  useEffect(() => {
+    if (images.length <= 1) return
+    const t = setInterval(() => setI(x => (x + 1) % images.length), 4000)
+    return () => clearInterval(t)
+  }, [images.length])
+
+  if (!images.length) return null
+  const current = images[i] || images[0]
+  const prev = () => setI(x => (x - 1 + images.length) % images.length)
+  const next = () => setI(x => (x + 1) % images.length)
+
+  return (
+    <section id="events-gallery" className="events-gallery-sec">
+      <div className="wrap">
+        <View>
+          <Head
+            e="Campus Life & Events"
+            t="Moments at Lahore Law College"
+            l="Highlights from moot courts, seminars, guest lectures and campus events."
+          />
+        </View>
+
+        <div className="ev-stage">
+          <AnimatePresence initial={false} mode="sync">
+            <motion.div
+              key={current._id || current.image}
+              className="ev-slide"
+              initial={{ opacity: 0, scale: 1.06 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{
+                opacity: { duration: 1.1, ease: [0.22, 1, 0.36, 1] },
+                scale: { duration: 4.5, ease: 'easeOut' },
+              }}
+            >
+              <img src={current.image} alt={current.title || 'College event'} />
+              {(current.title || current.caption) && (
+                <div className="ev-caption">
+                  {current.title && <h3>{current.title}</h3>}
+                  {current.caption && <p>{current.caption}</p>}
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+
+          {images.length > 1 && (
+            <>
+              <button type="button" className="ev-nav prev" onClick={prev} aria-label="Previous event image">
+                <ChevronLeft size={22} />
+              </button>
+              <button type="button" className="ev-nav next" onClick={next} aria-label="Next event image">
+                <ChevronRight size={22} />
+              </button>
+              <div className="ev-counter">
+                {String(i + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+              </div>
+              <div className="ev-dots">
+                {images.map((item, n) => (
+                  <button
+                    key={item._id || n}
+                    type="button"
+                    aria-label={`Show event ${n + 1}`}
+                    className={n === i ? 'on' : ''}
+                    onClick={() => setI(n)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export function Programs() {
