@@ -17,7 +17,13 @@ button{font:inherit;cursor:pointer;border:0;background:none}
 
 .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,24px)}
 section{padding:clamp(56px,9vw,96px) 0}
-.alt{background:var(--lav)}
+.alt{background:linear-gradient(135deg,var(--ink),#3a2f55);color:#fff}
+.alt h2{color:#fff}
+.alt .lead{color:#ddd9ec}
+.alt .eyebrow{color:#ffb3b3}
+.alt form{color:var(--ink)}
+#admissions h4{color:#fff!important}
+#admissions p:not(.eyebrow){color:#ddd9ec}
 .eyebrow{color:var(--brand);font-weight:600;font-size:clamp(.7rem,2vw,.8rem);letter-spacing:.14em;text-transform:uppercase}
 .lead{color:var(--muted);max-width:620px;font-size:clamp(.95rem,2.4vw,1.1rem)}
 
