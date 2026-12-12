@@ -70,16 +70,18 @@ header {
 
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:6px;margin:28px 0;flex-wrap:wrap}
-.tab{position:relative;padding:10px 20px;border-radius:999px;font-weight:500;color:var(--muted)}
+.tab{position:relative;padding:10px 20px;border-radius:999px;font-weight:500;color:var(--muted);border:1.5px solid transparent;transition:.2s}
 .tab.on{color:#fff}
-.tab span{position:relative;z-index:1}
-.pill{position:absolute;inset:0;background:var(--brand);border-radius:999px}
+.tab span{position:relative;z-index:1;transition:color .2s}
+.pill{position:absolute;inset:0;background:var(--brand);border-radius:999px;transition:background .2s}
+.tab:hover{border-color:var(--brand)}
+.tab:hover span{color:var(--brand)}
+.tab:hover .pill{background:#fff}
 @media(max-width:600px){
   .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .tabs::-webkit-scrollbar{display:none}
   .tab{white-space:nowrap;flex:none}
 }
-
 /* ---------- cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:box-shadow .25s}
