@@ -44,7 +44,7 @@ export function Hero() {
       <div className="shade" />
     </div>
     <View className="wrap hero-in">
-      <motion.p variants={fade} className="eyebrow">Admissions open · Lahore</motion.p>
+      {/* <motion.p variants={fade} className="eyebrow">Admissions close · Lahore</motion.p> */}
       <h1>{words.map((w, n) => <motion.span key={n} variants={fade} style={{ display: 'inline-block', marginRight: '.25em' }}>{n === 5 ? <em>{w}</em> : w}</motion.span>)}</h1>
       <motion.p variants={fade} className="lead">A modern law college focused on practice-oriented learning — moot court, legal research and real-world advocacy.</motion.p>
       <motion.div variants={fade} className="cta">
@@ -146,10 +146,10 @@ export function Hero() {
 export function Programs() {
   const {programs}=useData(); const PROGRAMS=programs.map(x=>({t:x.title,c:x.level,d:x.summary,slug:x.slug}))
   const [f,setF] = useState('all')
-  const tabs = [['all','All'],['undergrad','Undergraduate'],['postgrad','Postgraduate'],['short','Short courses']]
+  const tabs = [['all','All']]
   return <section id="programs"><div className="wrap">
-    <View><Head e="Programs" t="Find your program" l="Filter by level and see what fits your path into law."/></View>
-    <div className="tabs" role="tablist">{tabs.map(([k,l])=><button key={k} role="tab" aria-selected={f===k} className={'tab'+(f===k?' on':'')} onClick={()=>setF(k)}>
+    <View><Head e="Programs" t="Find your program" l="Explore our law programs and see what fits your path into law."/></View>
+    <div className="tabs" role="tablist">{tabs.map(([k,l])=><button key={k} role="tab" aria-selected={f===k} className={'tab tab-all'+(f===k?' on':'')} onClick={()=>setF(k)}>
       {f===k&&<motion.span layoutId="pill" className="pill" transition={{type:'spring',stiffness:400,damping:32}}/>}<span>{l}</span></button>)}</div>
     <motion.div layout className="grid"><AnimatePresence mode="popLayout">
       {PROGRAMS.filter(p=>f==='all'||p.c===f).map(p=><motion.article layout key={p.t} className="card" initial={{opacity:0,scale:.9}} animate={{opacity:1,scale:1}} exit={{opacity:0,scale:.9}} whileHover={{y:-6}}>
@@ -157,7 +157,6 @@ export function Programs() {
     </AnimatePresence></motion.div>
   </div></section>
 }
-
 
 export function Practice() {
   const [openCard, setOpenCard] = useState(null) // phone / tablet par tap se flip
