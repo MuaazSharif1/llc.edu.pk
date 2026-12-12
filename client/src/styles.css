@@ -70,17 +70,18 @@ header {
 
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:6px;margin:28px 0;flex-wrap:wrap}
-.tab{position:relative;padding:10px 20px;border-radius:999px;font-weight:500;color:var(--brand);background:#fff;border:1.5px solid var(--brand);transition:.2s}
-.tab.on{color:var(--brand)}
-.tab span{position:relative;z-index:1;color:var(--brand);transition:color .2s}
-.pill{position:absolute;inset:0;background:#fff;border-radius:999px;transition:background .2s}
-.tab:hover,.tab:hover .pill{background:var(--brand)}
-.tab:hover span{color:#fff}
+.tabs .tab{position:relative;padding:10px 20px;border-radius:999px;font-weight:500;color:var(--brand);background:#fff;border:1.5px solid var(--brand);overflow:hidden;transition:background .2s,color .2s,border-color .2s}
+.tabs .tab.on{color:var(--brand)}
+.tabs .tab span{position:relative;z-index:1;color:var(--brand);transition:color .2s}
+.tabs .pill{position:absolute;inset:0;background:#fff;border-radius:999px;transition:background .2s}
+.tabs .tab:hover,.tabs .tab:hover .pill{background:var(--brand)}
+.tabs .tab:hover span{color:#fff}
 @media(max-width:600px){
   .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .tabs::-webkit-scrollbar{display:none}
-  .tab{white-space:nowrap;flex:none}
+  .tabs .tab{white-space:nowrap;flex:none}
 }
+
 /* ---------- cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:box-shadow .25s}
@@ -367,7 +368,8 @@ footer a:hover{color:#fff}
   html{scroll-behavior:auto}
   .wa{animation:none}
   .law-flip-inner,.leaders .flip-in{transition-duration:.01ms}
-} 
+}
+
 /* ---------- Event Images Gallery (Crossfade Loop) ---------- */
 .events-gallery-sec{background:#fff}
 .ev-stage{position:relative;margin-top:32px;width:100%;aspect-ratio:16/9;max-height:580px;border-radius:var(--r);overflow:hidden;background:#0f0e18;box-shadow:0 22px 55px rgba(32,31,46,.14)}
