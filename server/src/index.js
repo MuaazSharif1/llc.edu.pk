@@ -29,12 +29,14 @@ app.use(express.json())
 
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  'https://llcl.edu.pk',
+  'https://www.llcl.edu.pk',
   'http://localhost:5173'
 ].filter(Boolean)
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
       return callback(null, true)
     }
     return callback(new Error('Not allowed by CORS'))
