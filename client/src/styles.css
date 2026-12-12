@@ -70,13 +70,12 @@ header {
 
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:6px;margin:28px 0;flex-wrap:wrap}
-.tab{position:relative;padding:10px 20px;border-radius:999px;font-weight:500;color:var(--muted);border:1.5px solid transparent;transition:.2s}
-.tab.on{color:#fff}
-.tab span{position:relative;z-index:1;transition:color .2s}
-.pill{position:absolute;inset:0;background:var(--brand);border-radius:999px;transition:background .2s}
-.tab:hover{border-color:var(--brand)}
-.tab:hover span{color:var(--brand)}
-.tab:hover .pill{background:#fff}
+.tab{position:relative;padding:10px 20px;border-radius:999px;font-weight:500;color:var(--brand);background:#fff;border:1.5px solid var(--brand);transition:.2s}
+.tab.on{color:var(--brand)}
+.tab span{position:relative;z-index:1;color:var(--brand);transition:color .2s}
+.pill{position:absolute;inset:0;background:#fff;border-radius:999px;transition:background .2s}
+.tab:hover,.tab:hover .pill{background:var(--brand)}
+.tab:hover span{color:#fff}
 @media(max-width:600px){
   .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .tabs::-webkit-scrollbar{display:none}
