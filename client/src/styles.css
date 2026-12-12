@@ -1,7 +1,7 @@
 /* =====================================================================
    Lahore Law College - styles.css (complete, responsive)
    ===================================================================== */
-:root{--brand:#ef2121;--brand-d:#a30001;--lav:B0CDE6;--ink:#201F2E;--muted:#666477;--line:#D9D4E2;--r:20px}
+:root{--brand:#ef2121;--brand-d:#a30001;--lav:#B0CDE6;--ink:#201F2E;--muted:#666477;--line:#D9D4E2;--r:20px}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:"Poppins",sans-serif;color:var(--ink);background:#fff;line-height:1.65;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
