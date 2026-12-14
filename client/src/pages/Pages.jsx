@@ -71,13 +71,51 @@ function CurriculumView({ text }) {
   )
 }
 
+function FeesView({ text }) {
+  const lines = String(text || '').split(/\r?\n/)
+  const notes = [], rows = []
+  for (const raw of lines) {
+    const clean = raw.trim().replace(/[,.]+$/, '').trim()
+    if (!clean) continue
+    let m = clean.match(/^(.+?)\s*(?::|–|—|\s-\s)\s*(.+)$/)
+    if (!m) m = clean.match(/^(.+?)\s+((?:PKR|Rs\.?)\s*[\d,]+(?:\s*[-–]\s*[\d,]+)?|\d+(?:%?\s*[-–]\s*\d+)?%(?:\s*(?:off|concession|discount))?)$/i)
+    if (m && m[1].length <= 80) rows.push([m[1].trim(), m[2].trim()])
+    else notes.push(raw.trim())
+  }
+  if (!rows.length) return <p>{text}</p>
+
+  return (
+    <>
+      {notes.length > 0 && <p>{notes.join('\n\n')}</p>}
+      <div className="cur-wrap">
+        <table className="cur-table">
+          <thead>
+            <tr>
+              <th>Category / Particulars</th>
+              <th>Fee / Concession</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([k, v], i) => (
+              <tr key={i}>
+                <td className="cur-sem">{k}</td>
+                <td>{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
 export function ProgramDetail() {
   const { slug } = useParams(), { programs, loading } = useData(), p = programs.find(x => x.slug === slug)
   useSEO(p && (p.seoTitle || p.title), p && (p.seoDescription || p.summary))
   if (loading) return <div className="prose">Loading…</div>
   if (!p) return <NotFound />
   return <article className="prose"><Link to="/programs" className="eyebrow">← All programs</Link><h1>{p.title}</h1>{p.image && <img src={p.image} alt={p.title} />}<p>{p.summary}</p>
-    {p.eligibility && <><h2>Eligibility</h2><p>{p.eligibility}</p></>}{p.curriculum && <><h2>Curriculum</h2><CurriculumView text={p.curriculum} /></>}{p.fees && <><h2>Fees</h2><p>{p.fees}</p></>}
+    {p.eligibility && <><h2>Eligibility</h2><p>{p.eligibility}</p></>}{p.curriculum && <><h2>Curriculum</h2><CurriculumView text={p.curriculum} /></>}{p.fees && <><h2>Fees</h2><FeesView text={p.fees} /></>}
     <p style={{ fontSize: '.8rem', marginTop: 24 }}>Last updated: {new Date(p.updatedAt).toLocaleDateString('en-GB')}</p><Link className="btn p" to="/contact" style={{ marginTop: 16 }}>Enquire about this program</Link></article>
 }
 export function PostDetail() {
