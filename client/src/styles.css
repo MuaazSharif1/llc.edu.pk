@@ -431,3 +431,5 @@ footer a:hover{color:#fff}
   .lb-nav.prev{left:10px}
   .lb-nav.next{right:10px}
 }
+/* ---------- Justify body text ---------- */
+.card p,article.prose p,.sfc-body p,.sfc-card p,.leaders .back .msg p,.faculty-bio-text{text-align:justify}
