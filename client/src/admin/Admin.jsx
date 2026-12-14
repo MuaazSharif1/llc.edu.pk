@@ -83,7 +83,7 @@ function Fields({ fields, f, setF, up, uploading }) {
           {uploading && <small>Uploading image…</small>}
         </span>
       )
-      : <input type={k === 'password' ? 'password' : 'text'} placeholder={k === 'password' ? 'min 8 chars (leave empty to keep)' : ''} value={f[k] || ''} onChange={e => setF({ ...f, [k]: e.target.value })} />}</label>)
+      : <input type={k === 'password' ? 'password' : 'text'} placeholder={k === 'password' ? 'min 8 chars (leave empty to keep)' : ''} value={f[k] ?? ''} onChange={e => setF({ ...f, [k]: e.target.value })} />}</label>)
 }
 
 function Dashboard({ me, setMe }) {
