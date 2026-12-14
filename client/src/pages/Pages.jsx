@@ -111,24 +111,25 @@ function FeesView({ text }) {
 }
 
 function PostGallery({ images, title }) {
+  const list = Array.isArray(images) ? images : []
   const [open, setOpen] = useState(-1)
   useEffect(() => {
-    if (open < 0) return
+    if (open < 0 || !list.length) return
     const onKey = e => {
       if (e.key === 'Escape') setOpen(-1)
-      else if (e.key === 'ArrowRight') setOpen(i => (i + 1) % images.length)
-      else if (e.key === 'ArrowLeft') setOpen(i => (i - 1 + images.length) % images.length)
+      else if (e.key === 'ArrowRight') setOpen(i => (i + 1) % list.length)
+      else if (e.key === 'ArrowLeft') setOpen(i => (i - 1 + list.length) % list.length)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, images.length])
+  }, [open, list.length])
 
-  if (!images?.length) return null
+  if (!list.length) return null
   return (
     <section className="post-gal">
-      <h2>Event Gallery <span>({images.length} Photos)</span></h2>
+      <h2>Event Gallery <span>({list.length} Photos)</span></h2>
       <div className="post-gal-grid">
-        {images.map((src, i) => (
+        {list.map((src, i) => (
           <button type="button" key={i} className="post-gal-item" onClick={() => setOpen(i)} aria-label={`View photo ${i + 1}`}>
             <img src={src} alt={`${title} photo ${i + 1}`} loading="lazy" />
           </button>
@@ -137,20 +138,19 @@ function PostGallery({ images, title }) {
       {open >= 0 && (
         <div className="lb" onClick={() => setOpen(-1)} role="dialog" aria-modal="true">
           <button type="button" className="lb-close" onClick={() => setOpen(-1)} aria-label="Close"><X size={24} /></button>
-          <span className="lb-count">{open + 1} / {images.length}</span>
-          {images.length > 1 && (
+          <span className="lb-count">{open + 1} / {list.length}</span>
+          {list.length > 1 && (
             <>
-              <button type="button" className="lb-nav prev" onClick={e => { e.stopPropagation(); setOpen(i => (i - 1 + images.length) % images.length) }} aria-label="Previous"><ChevronLeft size={26} /></button>
-              <button type="button" className="lb-nav next" onClick={e => { e.stopPropagation(); setOpen(i => (i + 1) % images.length) }} aria-label="Next"><ChevronRight size={26} /></button>
+              <button type="button" className="lb-nav prev" onClick={e => { e.stopPropagation(); setOpen(i => (i - 1 + list.length) % list.length) }} aria-label="Previous"><ChevronLeft size={26} /></button>
+              <button type="button" className="lb-nav next" onClick={e => { e.stopPropagation(); setOpen(i => (i + 1) % list.length) }} aria-label="Next"><ChevronRight size={26} /></button>
             </>
           )}
-          <img src={images[open]} alt={`${title} photo ${open + 1}`} onClick={e => e.stopPropagation()} />
+          <img src={list[open]} alt={`${title} photo ${open + 1}`} onClick={e => e.stopPropagation()} />
         </div>
       )}
     </section>
   )
 }
-
 export function ProgramDetail() {
   const { slug } = useParams(), { programs, loading } = useData(), p = programs.find(x => x.slug === slug)
   useSEO(p && (p.seoTitle || p.title), p && (p.seoDescription || p.summary))
