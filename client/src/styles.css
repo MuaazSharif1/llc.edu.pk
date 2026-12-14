@@ -255,7 +255,8 @@ footer a:hover{color:#fff}
 
 /* ---------- Faculty accordion ---------- */
 .faculty-accordion-section{overflow:hidden}
-.faculty-accordion{display:flex;gap:12px;overflow-x:auto;padding:30px 4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.faculty-accordion{display:flex;gap:12px;overflow-x:auto;padding:30px 4px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+.faculty-accordion::-webkit-scrollbar{display:none}
 .faculty-accordion-card{position:relative;flex:0 0 65px;height:430px;border-radius:14px;overflow:hidden;background-position:center;background-size:cover;cursor:pointer;transition:flex-basis .6s ease;color:#fff}
 .faculty-accordion-card.active{flex-basis:320px}
 .faculty-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,25,22,.96),rgba(8,25,22,.08))}
