@@ -10,11 +10,11 @@ function Logo() {
   return <Link to="/" className="logo">{err ? <i><Scale size={18} /></i> : <img src="/logo.png" alt="" className="logo-img" onError={() => setErr(true)} />}Lahore Law College</Link>
 }
 // 👉 WhatsApp number with country code, digits only (e.g. 923001234567). Leave '' to use the phone from Site settings.
-const WHATSAPP_NUMBER = ''
+const WHATSAPP_NUMBER = '03004304756'
 // 👉 Extra telephone / PTCL number for footer (e.g. '042-36543210')
-const EXTRA_PHONE = ''
+const EXTRA_PHONE = '04236524287'
 // 👉 Facebook page link & Codezist contact link
-const FACEBOOK_URL = 'https://www.facebook.com/'
+const FACEBOOK_URL = 'https://www.facebook.com/LahoreLawCollegeOfficial/'
 const CODEZIST_URL = 'https://codezist.com'
 const waDigits = p => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('92') ? d : d.startsWith('0') ? '92' + d.slice(1) : d }
 export default function Layout() {
