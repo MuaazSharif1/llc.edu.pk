@@ -109,7 +109,6 @@ function FeesView({ text }) {
     </>
   )
 }
-
 function PostGallery({ images, title }) {
   const list = Array.isArray(images) ? images : []
   const [open, setOpen] = useState(-1)
@@ -151,6 +150,7 @@ function PostGallery({ images, title }) {
     </section>
   )
 }
+
 export function ProgramDetail() {
   const { slug } = useParams(), { programs, loading } = useData(), p = programs.find(x => x.slug === slug)
   useSEO(p && (p.seoTitle || p.title), p && (p.seoDescription || p.summary))
