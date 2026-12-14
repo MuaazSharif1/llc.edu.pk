@@ -13,7 +13,7 @@ import crypto from 'crypto'
 import path from 'path'
 import fs from 'fs'
 import { fileURLToPath } from 'url'
-import { User, Program, Post, Faculty, EventImage, Enquiry, Setting, Audit } from './models.js'
+import { User, Program, Post, Faculty, EventImage, Upload, Enquiry, Setting, Audit } from './models.js'
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(dir, '../../client/dist'), UP = path.join(dir, '../uploads')
@@ -22,6 +22,15 @@ fs.mkdirSync(UP, { recursive: true })
 const SECRET = process.env.JWT_SECRET || 'dev-secret', SITE = process.env.SITE_URL || 'http://localhost:5000'
 const app = express()
 app.use('/uploads', express.static(UP));
+app.get('/uploads/:file', async (q, r, n) => {
+  try {
+    const u = await Upload.findOne({ filename: q.params.file })
+    if (!u) return r.status(404).end()
+    r.set('Content-Type', u.contentType || 'image/jpeg')
+    r.set('Cache-Control', 'public, max-age=31536000, immutable')
+    r.send(u.data)
+  } catch (e) { n(e) }
+})
 app.set('trust proxy', 1)
 app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }))
 app.use(cookieParser())
@@ -330,22 +339,31 @@ const M = {
   program: { m: Program, roles: ['EDITOR'], sort: '-updatedAt', slug: 1, f: ['slug', 'title', 'level', 'summary', 'eligibility', 'curriculum', 'fees', ...seoF] },
   post: { m: Post, roles: ['EDITOR'], sort: '-createdAt', slug: 1, f: ['slug', 'title', 'type', 'excerpt', 'body', ...seoF] },
   faculty: { m: Faculty, roles: ['EDITOR'], sort: 'name', f: ['name', 'designation', 'bio', 'image', 'published'] },
-  eventImage: { m: EventImage, roles: ['EDITOR'], sort: 'order -createdAt', f: ['title', 'caption', 'image', 'order', 'published'] },
+  eventImage: { m: EventImage, roles: ['EDITOR'], sort: 'order -createdAt', f: ['title', 'caption', 'image', 'images', 'order', 'published'] },
   enquiry: { m: Enquiry, roles: ['ADMISSIONS'], sort: '-createdAt', f: ['status', 'notes'], noCreate: 1 },
   user: { m: User, roles: ['ADMIN'], sort: 'email', f: ['email', 'name', 'role'] },
 }
 app.get('/api/admin/audit', auth('ADMIN'), wrap(async (_, r) => r.json(await Audit.find().sort('-createdAt').limit(200).lean())))
 app.get('/api/admin/settings', auth('EDITOR'), wrap(async (_, r) => r.json((await Setting.findOne({ key: 'site' }).lean()) || {})))
 app.put('/api/admin/settings', auth('EDITOR'), wrap(async (q, r) => { await Setting.findOneAndUpdate({ key: 'site' }, pick(q.body, ['announcement', 'phone', 'email', 'address', 'about']), { upsert: true }); await log(q, 'update', 'site'); r.json({ ok: true }) }))
-const up = multer({ limits: { fileSize: 5e6 }, fileFilter: (q, f, cb) => cb(null, /^image\/(png|jpe?g|webp|gif)$/.test(f.mimetype)),
-  storage: multer.diskStorage({ destination: UP, filename: (q, f, cb) => cb(null, crypto.randomBytes(8).toString('hex') + path.extname(f.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '')) }) })
-app.post('/api/admin/upload', auth('EDITOR'), up.single('file'), (q, r) => q.file ? r.json({ url: '/uploads/' + q.file.filename }) : r.status(400).json({ error: 'Image only (png/jpg/webp/gif, max 5MB)' }))
+const up = multer({
+  limits: { fileSize: 5e6 },
+  fileFilter: (q, f, cb) => cb(null, /^image\/(png|jpe?g|webp|gif)$/.test(f.mimetype)),
+  storage: multer.memoryStorage()
+})
+app.post('/api/admin/upload', auth('EDITOR'), up.single('file'), wrap(async (q, r) => {
+  if (!q.file) return r.status(400).json({ error: 'Image only (png/jpg/webp/gif, max 5MB)' })
+  const ext = path.extname(q.file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '') || '.jpg'
+  const filename = crypto.randomBytes(8).toString('hex') + ext
+  await Upload.create({ filename, contentType: q.file.mimetype, data: q.file.buffer })
+  r.json({ url: '/uploads/' + filename })
+}))
 
 const mdl = (q, r, n) => { const c = M[q.params.model]; if (!c) return r.status(404).json({ error: 'Not found' }); q.c = c; auth(...c.roles)(q, r, n) }
 const prep = async (q, create) => {
   const b = q.body || {}, d = pick(b, q.c.f)
   if (q.c.slug && (create || 'slug' in b)) d.slug = slugify(b.slug || b.title)
-  if (q.params.model === 'eventImage' && (d.order === '' || d.order === undefined)) d.order = 0
+  if (q.params.model === 'eventImage') { if (d.order === '' || d.order === undefined) d.order = 0; if (Array.isArray(d.images) && d.images.length && !d.image) d.image = d.images[0] }
   if (q.params.model === 'user' && b.password) d.passwordHash = await bcrypt.hash(String(b.password), 10)
   return d
 }
