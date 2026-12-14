@@ -89,7 +89,7 @@ header {
 .card:hover{box-shadow:0 18px 40px rgba(32,31,46,.12)}
 .ico{width:46px;height:46px;border-radius:12px;background:var(--lav);color:var(--brand);display:grid;place-items:center;margin-bottom:16px}
 .card h3{font-size:1.3rem;margin-bottom:8px}
-.card p{color:var(--muted);font-size:.95rem}
+.card p{color:var(--muted);font-size:.95rem;text-align:justify}
 .tag{display:inline-block;font-size:.75rem;background:var(--lav);padding:3px 10px;border-radius:99px;margin-top:14px}
 @media(max-width:600px){.card{padding:22px}}
 
