@@ -12,3 +12,4 @@ export const Upload = model('Upload', new Schema({ filename: { type: String, uni
 export const Enquiry = model('Enquiry', new Schema({ ref: { type: String, unique: true }, name: String, email: String, phone: str, program: String, message: str, status: { type: String, enum: ['NEW', 'CONTACTED', 'CLOSED'], default: 'NEW' }, notes: str }, T))
 export const Setting = model('Setting', new Schema({ key: { type: String, default: 'site', unique: true }, announcement: str, phone: str, email: String, address: str, about: str }))
 export const Audit = model('Audit', new Schema({ userEmail: String, action: String, entity: String, entityId: str }, T))
+export const Post = model('Post', new Schema({ slug: { type: String, unique: true }, title: String, type: { type: String, enum: ['NEWS', 'EVENT', 'NOTICE'], default: 'NEWS' }, excerpt: str, body: str, images: { type: [String], default: [] }, ...seo }, T))
