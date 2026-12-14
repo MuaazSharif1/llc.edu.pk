@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { Hero, EventGallery, Programs, Practice, Faculty, Admissions, News, Contact } from './Home'
 import Leadership from '../components/Leadership'
 import Brochure from '../components/Brochure'
 import { useData } from '../DataContext'
 import ContactLayout from '../components/ContactLayout'
 import { api, useSEO } from '../api'
-const Banner = ({ t, d }) => <div className="banner"><div className="wrap"><p className="eyebrow">Lahore Law College</p><h1>{t}</h1>{d && <p className="lead">{d}</p>}</div></div>
+const Banner = ({ t, d }) => <div className="banner"><div className="wrap"><p className="eyebrow" style={{ fontSize: 'clamp(1rem, 2.5vw, 1.35rem)' }}>Lahore Law College</p><h1>{t}</h1>{d && <p className="lead">{d}</p>}</div></div>
 export const HomePage = () => <><Hero /><EventGallery /><Programs /><Leadership /><Practice /><Faculty /><Admissions /><News /><Brochure /><Contact /></>
 export const ProgramsPage = () => { useSEO('Law Programs', 'Explore LL.B, LL.M and short law programs at Lahore Law College.'); return <><Banner t="Our Programs" d="Find the law program that fits your goals." /><Programs /></> }
 export const AdmissionsPage = () => { useSEO('Admissions', 'How to apply to Lahore Law College: steps, requirements and enquiry form.'); return <><Banner t="Admissions" /><Admissions /><Contact /></> }
@@ -109,6 +110,47 @@ function FeesView({ text }) {
   )
 }
 
+function PostGallery({ images, title }) {
+  const [open, setOpen] = useState(-1)
+  useEffect(() => {
+    if (open < 0) return
+    const onKey = e => {
+      if (e.key === 'Escape') setOpen(-1)
+      else if (e.key === 'ArrowRight') setOpen(i => (i + 1) % images.length)
+      else if (e.key === 'ArrowLeft') setOpen(i => (i - 1 + images.length) % images.length)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, images.length])
+
+  if (!images?.length) return null
+  return (
+    <section className="post-gal">
+      <h2>Event Gallery <span>({images.length} Photos)</span></h2>
+      <div className="post-gal-grid">
+        {images.map((src, i) => (
+          <button type="button" key={i} className="post-gal-item" onClick={() => setOpen(i)} aria-label={`View photo ${i + 1}`}>
+            <img src={src} alt={`${title} photo ${i + 1}`} loading="lazy" />
+          </button>
+        ))}
+      </div>
+      {open >= 0 && (
+        <div className="lb" onClick={() => setOpen(-1)} role="dialog" aria-modal="true">
+          <button type="button" className="lb-close" onClick={() => setOpen(-1)} aria-label="Close"><X size={24} /></button>
+          <span className="lb-count">{open + 1} / {images.length}</span>
+          {images.length > 1 && (
+            <>
+              <button type="button" className="lb-nav prev" onClick={e => { e.stopPropagation(); setOpen(i => (i - 1 + images.length) % images.length) }} aria-label="Previous"><ChevronLeft size={26} /></button>
+              <button type="button" className="lb-nav next" onClick={e => { e.stopPropagation(); setOpen(i => (i + 1) % images.length) }} aria-label="Next"><ChevronRight size={26} /></button>
+            </>
+          )}
+          <img src={images[open]} alt={`${title} photo ${open + 1}`} onClick={e => e.stopPropagation()} />
+        </div>
+      )}
+    </section>
+  )
+}
+
 export function ProgramDetail() {
   const { slug } = useParams(), { programs, loading } = useData(), p = programs.find(x => x.slug === slug)
   useSEO(p && (p.seoTitle || p.title), p && (p.seoDescription || p.summary))
@@ -124,5 +166,5 @@ export function PostDetail() {
   useSEO(p && (p.seoTitle || p.title), p && (p.seoDescription || p.excerpt))
   if (err) return <NotFound />
   if (!p) return <div className="prose">Loading…</div>
-  return <article className="prose"><Link to="/news" className="eyebrow">← {p.type}</Link><h1>{p.title}</h1>{p.image && <img src={p.image} alt={p.title} />}<p>{p.body}</p><p style={{ fontSize: '.8rem' }}>Published {new Date(p.createdAt).toLocaleDateString('en-GB')}</p></article>
+  return <article className="prose"><Link to="/news" className="eyebrow">← {p.type}</Link><h1>{p.title}</h1>{p.image && <img src={p.image} alt={p.title} />}<p>{p.body}</p><PostGallery images={p.images} title={p.title} /><p style={{ fontSize: '.8rem', marginTop: 24 }}>Published {new Date(p.createdAt).toLocaleDateString('en-GB')}</p></article>
 }
