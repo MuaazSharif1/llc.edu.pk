@@ -11,7 +11,7 @@ const LEADERS = [
     id: 'principal',
     name: 'Syed Maruf Ahmadali',
     role: 'Principal, Lahore Law College',
-    image: 'client/public/Leaders/Principle.jpg',
+    image: 'client/public/Leaders/Principle1.jpeg',
     btn: "View Principal's Message",
     title: "Principal's Message",
 
