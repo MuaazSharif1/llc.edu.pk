@@ -54,9 +54,18 @@ export function Hero() {
       <motion.div variants={fade} className="dots">{HERO_IMAGES.map((_, n) => <button key={n} aria-label={`Show slide ${n + 1}`} className={n === i ? 'on' : ''} onClick={() => setI(n)} />)}</motion.div>
     </View>
   </section>
-}export function EventGallery() {
+}
+export function EventGallery() {
   const { eventImages } = useData()
-  const images = (eventImages || []).filter(x => x.image)
+  const images = (eventImages || []).flatMap(ev => {
+    const list = ev.images?.length ? ev.images : (ev.image ? [ev.image] : [])
+    return list.filter(Boolean).map((src, idx) => ({
+      _id: `${ev._id || ev.title || 'ev'}-${idx}`,
+      image: src,
+      title: ev.title,
+      caption: ev.caption,
+    }))
+  })
   const [i, setI] = useState(0)
 
   useEffect(() => {
@@ -142,7 +151,6 @@ export function Hero() {
     </section>
   )
 }
-
 export function Programs() {
   const {programs}=useData(); const PROGRAMS=programs.map(x=>({t:x.title,c:x.level,d:x.summary,slug:x.slug}))
   const [f,setF] = useState('all')
