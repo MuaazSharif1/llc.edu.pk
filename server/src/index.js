@@ -337,7 +337,7 @@ const pick = (b, f) => Object.fromEntries(f.filter(k => k in b).map(k => [k, b[k
 const seoF = ['seoTitle', 'seoDescription', 'image', 'published']
 const M = {
   program: { m: Program, roles: ['EDITOR'], sort: '-updatedAt', slug: 1, f: ['slug', 'title', 'level', 'summary', 'eligibility', 'curriculum', 'fees', ...seoF] },
-  post: { m: Post, roles: ['EDITOR'], sort: '-createdAt', slug: 1, f: ['slug', 'title', 'type', 'excerpt', 'body', ...seoF] },
+  post: { m: Post, roles: ['EDITOR'], sort: '-createdAt', slug: 1, f: ['slug', 'title', 'type', 'excerpt', 'body', 'images', ...seoF] },
   faculty: { m: Faculty, roles: ['EDITOR'], sort: 'name', f: ['name', 'designation', 'bio', 'image', 'published'] },
   eventImage: { m: EventImage, roles: ['EDITOR'], sort: 'order -createdAt', f: ['title', 'caption', 'image', 'images', 'order', 'published'] },
   enquiry: { m: Enquiry, roles: ['ADMISSIONS'], sort: '-createdAt', f: ['status', 'notes'], noCreate: 1 },
