@@ -52,6 +52,7 @@ header {
   .links{display:none}
   .burger{display:block;padding:8px;min-width:44px;min-height:44px}
   .nav{min-height:64px}
+   .logo{font-size:1.25rem}
   .logo-img{height:44px;max-width:170px}
   .mob{display:flex;flex-direction:column;gap:4px;padding:8px 24px 24px;overflow:hidden;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   .mob a{padding:12px 0;border-bottom:1px solid var(--line)}
