@@ -14,13 +14,70 @@ export const NewsPage = () => { useSEO('News & Events', 'Latest news, events and
 export const AboutPage = () => { const { settings: s } = useData(); useSEO('About Us', s.about); return <><Banner t="About the College" d={s.about} /><Leadership /><Practice /><Faculty /></> }
 export const ContactPage = () => { useSEO('Contact', 'Contact Lahore Law College admissions.'); return <ContactLayout /> }
 export const NotFound = () => { useSEO('Page not found'); return <main className="prose" style={{ textAlign: 'center' }}><h1>Page not found</h1><p>The page you are looking for does not exist.</p><Link className="btn p" to="/">Back to home</Link></main> }
+
+function CurriculumView({ text }) {
+  const lines = String(text || '').split(/\r?\n/)
+  const semRe = /^((?:\d+(?:st|nd|rd|th)|[IVX]+)\s+Semester|Semester\s+\d+)\s*(?::\s*(.*))?$/i
+  const intro = [], rows = []
+  let cur = null
+  const addItems = (arr, s) => s.split(/\s*,\s*/).map(x => x.replace(/^[-•*]\s*/, '').trim()).filter(Boolean).forEach(x => arr.push(x))
+
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line) continue
+    if (!cur && /^(?:semester|main subjects)\s*:?\s*$/i.test(line)) continue
+    const m = line.match(semRe)
+    if (m) {
+      if (cur) rows.push(cur)
+      cur = { sem: m[1], items: [] }
+      if (m[2]) addItems(cur.items, m[2])
+    } else if (cur) {
+      addItems(cur.items, line)
+    } else {
+      intro.push(line)
+    }
+  }
+  if (cur) rows.push(cur)
+  if (!rows.length) return <p>{text}</p>
+
+  return (
+    <>
+      {intro.length > 0 && <p>{intro.join('\n\n')}</p>}
+      <div className="cur-wrap">
+        <table className="cur-table">
+          <thead>
+            <tr>
+              <th>Semester</th>
+              <th>Main Subjects</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i}>
+                <td className="cur-sem">{r.sem}</td>
+                <td>
+                  {r.items.length ? (
+                    <ul className="cur-list">
+                      {r.items.map((s, j) => <li key={j}>{s}</li>)}
+                    </ul>
+                  ) : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
 export function ProgramDetail() {
   const { slug } = useParams(), { programs, loading } = useData(), p = programs.find(x => x.slug === slug)
   useSEO(p && (p.seoTitle || p.title), p && (p.seoDescription || p.summary))
   if (loading) return <div className="prose">Loading…</div>
   if (!p) return <NotFound />
   return <article className="prose"><Link to="/programs" className="eyebrow">← All programs</Link><h1>{p.title}</h1>{p.image && <img src={p.image} alt={p.title} />}<p>{p.summary}</p>
-    {p.eligibility && <><h2>Eligibility</h2><p>{p.eligibility}</p></>}{p.curriculum && <><h2>Curriculum</h2><p>{p.curriculum}</p></>}{p.fees && <><h2>Fees</h2><p>{p.fees}</p></>}
+    {p.eligibility && <><h2>Eligibility</h2><p>{p.eligibility}</p></>}{p.curriculum && <><h2>Curriculum</h2><CurriculumView text={p.curriculum} /></>}{p.fees && <><h2>Fees</h2><p>{p.fees}</p></>}
     <p style={{ fontSize: '.8rem', marginTop: 24 }}>Last updated: {new Date(p.updatedAt).toLocaleDateString('en-GB')}</p><Link className="btn p" to="/contact" style={{ marginTop: 16 }}>Enquire about this program</Link></article>
 }
 export function PostDetail() {
