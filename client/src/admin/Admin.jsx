@@ -5,7 +5,7 @@ const C = {
   program: { l: 'Programs', r: ['EDITOR'], s: 'title', f: [['title'], ['slug'], ['level', 'select', ['undergrad', 'postgrad', 'short']], ['summary', 'area'], ['eligibility', 'area'], ['curriculum', 'area'], ['fees', 'area'], ['image', 'image'], ['seoTitle'], ['seoDescription'], ['published', 'check']] },
   post: { l: 'News & Events', r: ['EDITOR'], s: 'title', f: [['title'], ['slug'], ['type', 'select', ['NEWS', 'EVENT', 'NOTICE']], ['excerpt', 'area'], ['body', 'area'], ['image', 'image'], ['seoTitle'], ['seoDescription'], ['published', 'check']] },
   faculty: { l: 'Faculty', r: ['EDITOR'], s: 'name', f: [['name'], ['designation'], ['bio', 'area'], ['image', 'image'], ['published', 'check']] },
-  eventImage: { l: 'Event Images', r: ['EDITOR'], s: 'title', f: [['title'], ['caption'], ['image', 'image'], ['order'], ['published', 'check']] },
+  eventImage: { l: 'Event Images', r: ['EDITOR'], s: 'title', f: [['title'], ['caption'], ['images', 'images'], ['order'], ['published', 'check']] },
   settings: { l: 'Site settings', r: ['EDITOR'], f: [['announcement'], ['phone'], ['email'], ['address'], ['about', 'area']] },
   user: { l: 'Users', r: [], s: 'email', f: [['name'], ['email'], ['role', 'select', ['ADMIN', 'EDITOR', 'ADMISSIONS']], ['password']] },
   audit: { l: 'Activity log', r: [] },
@@ -57,13 +57,13 @@ function Login({ onOk }) {
   </form>
 }
 
-function Fields({ fields, f, setF, up, multiImage, uploading }) {
+function Fields({ fields, f, setF, up, uploading }) {
   return fields.map(([k, t, o]) => <label key={k}>{k}
     {t === 'area' ? <textarea rows={4} value={f[k] || ''} onChange={e => setF({ ...f, [k]: e.target.value })} />
       : t === 'select' ? <select value={f[k] || o[0]} onChange={e => setF({ ...f, [k]: e.target.value })}>{o.map(x => <option key={x}>{x}</option>)}</select>
       : t === 'check' ? <input type="checkbox" checked={!!f[k]} onChange={e => setF({ ...f, [k]: e.target.checked })} style={{ width: 20, height: 20 }} />
-      : t === 'image' ? (
-        multiImage ? <span>
+      : t === 'images' ? (
+        <span>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
             {(f.images || []).map((url, idx) => (
               <span key={idx} style={{ position: 'relative', display: 'inline-block' }}>
@@ -72,12 +72,14 @@ function Fields({ fields, f, setF, up, multiImage, uploading }) {
               </span>
             ))}
           </div>
-          <input type="file" accept="image/*" multiple onChange={e => e.target.files.length && up(k, Array.from(e.target.files), true)} />
+          <input type="file" accept="image/*" multiple onChange={e => { if (e.target.files.length) { up('images', Array.from(e.target.files), true); e.target.value = '' } }} />
           {uploading && <small>Uploading image(s)…</small>}
         </span>
-        : <span>
+      )
+      : t === 'image' ? (
+        <span>
           {f[k] && <img className="thumb" src={f[k]} alt="" style={{ display: 'block', marginBottom: 8 }} />}
-          <input type="file" accept="image/*" onChange={e => e.target.files[0] && up(k, [e.target.files[0]], false)} />
+          <input type="file" accept="image/*" onChange={e => { if (e.target.files[0]) { up(k, [e.target.files[0]], false); e.target.value = '' } }} />
           {uploading && <small>Uploading image…</small>}
         </span>
       )
@@ -102,7 +104,7 @@ function Dashboard({ me, setMe }) {
         const j = await api('/api/admin/upload', { method: 'POST', body: fd })
         if (j?.url) urls.push(j.url)
       }
-      if (isMulti) setF(p => ({ ...p, images: [...(p.images || []), ...urls] }))
+      if (isMulti) setF(p => ({ ...p, images: [...(p.images || []), ...urls], image: p.image || urls[0] || '' }))
       else if (urls[0]) setF(p => ({ ...p, [k]: urls[0] }))
       flash('Image uploaded ✓')
     } catch (x) {
@@ -115,21 +117,10 @@ function Dashboard({ me, setMe }) {
   async function save(body, id) {
     if (uploading) return flash('Please wait for image upload to finish.')
     try {
-      if (tab === 'eventImage' && !id) {
-        const list = body.images?.length ? body.images : (body.image ? [body.image] : [])
-        if (!list.length) return flash('Please upload at least 1 image first.')
-        const baseOrder = Number(body.order) || 0
-        for (let idx = 0; idx < list.length; idx++) {
-          await api('/api/admin/eventImage', {
-            method: 'POST',
-            body: { title: body.title || '', caption: body.caption || '', image: list[idx], order: baseOrder + idx, published: !!body.published }
-          })
-        }
-        flash(`${list.length} image(s) saved ✓`)
-        setF(null); load()
-        return
-      }
-      await api(tab === 'settings' ? '/api/admin/settings' : `/api/admin/${tab}${id ? '/' + id : ''}`, { method: id || tab === 'settings' ? 'PUT' : 'POST', body })
+      const payload = tab === 'eventImage'
+        ? { ...body, images: body.images || [], image: (body.images && body.images[0]) || body.image || '' }
+        : body
+      await api(tab === 'settings' ? '/api/admin/settings' : `/api/admin/${tab}${id ? '/' + id : ''}`, { method: id || tab === 'settings' ? 'PUT' : 'POST', body: payload })
       flash('Saved ✓')
       if (tab !== 'settings') { setF(null); load() }
     } catch (x) { flash(x.message) }
@@ -156,10 +147,13 @@ function Dashboard({ me, setMe }) {
         {!shown.length && <tr><td colSpan={6}>No enquiries found.</td></tr>}</tbody></table></>}
     {isList && <>
       <button className="btn p sm" onClick={() => setF({ published: tab === 'eventImage', images: [] })}>+ New</button>
-      {f && <form onSubmit={e => { e.preventDefault(); save(f, f._id) }}><Fields fields={c.f} f={f} setF={setF} up={up} multiImage={tab === 'eventImage' && !f._id} uploading={uploading} />
+      {f && <form onSubmit={e => { e.preventDefault(); save(f, f._id) }}><Fields fields={c.f} f={f} setF={setF} up={up} uploading={uploading} />
         <div className="row"><button className="btn p sm" disabled={uploading}>{uploading ? 'Uploading…' : 'Save'}</button><button type="button" className="btn o sm" onClick={() => setF(null)}>Cancel</button></div></form>}
-      <table><tbody>{rows.map(r => <tr key={r._id}><td>{tab === 'eventImage' && r.image && <img className="thumb" src={r.image} alt="" style={{ height: 42, marginRight: 10, verticalAlign: 'middle' }} />}{r[c.s] || (tab === 'eventImage' ? 'Event Image' : 'Untitled')}</td><td>{tab === 'user' ? r.role : r.published ? 'Published' : 'Draft'}</td>
-        <td><button className="btn o sm" onClick={() => setF({ ...r, password: '' })}>Edit</button> <button className="btn o sm" onClick={() => del(r._id)}>Delete</button></td></tr>)}</tbody></table></>}
+      <table><tbody>{rows.map(r => {
+        const imgs = r.images?.length ? r.images : (r.image ? [r.image] : [])
+        return <tr key={r._id}><td>{tab === 'eventImage' && imgs[0] && <img className="thumb" src={imgs[0]} alt="" style={{ height: 42, marginRight: 10, verticalAlign: 'middle' }} />}{r[c.s] || (tab === 'eventImage' ? 'Event' : 'Untitled')}{tab === 'eventImage' ? ` (${imgs.length} images)` : ''}</td><td>{tab === 'user' ? r.role : r.published ? 'Published' : 'Draft'}</td>
+          <td><button className="btn o sm" onClick={() => setF({ ...r, images: imgs, password: '' })}>Edit</button> <button className="btn o sm" onClick={() => del(r._id)}>Delete</button></td></tr>
+      })}</tbody></table></>}
   </div>
 }
 
