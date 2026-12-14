@@ -68,7 +68,7 @@ app.get('/api/public/bootstrap', wrap(async (_, r) => {
   const [programs, news, faculty, eventImages, settings] = await Promise.all([
     Program.find({ published: true }).sort('title').lean(),
     Post.find({ published: true }).select('-body').sort('-createdAt').limit(30).lean(),
-    Faculty.find({ published: true }).sort('name').lean(),
+    Faculty.find({ published: true }).sort('order name').lean(),
     EventImage.find({ published: true }).sort('order -createdAt').lean(),
     Setting.findOne({ key: 'site' }).lean()
   ])
@@ -338,7 +338,7 @@ const seoF = ['seoTitle', 'seoDescription', 'image', 'published']
 const M = {
   program: { m: Program, roles: ['EDITOR'], sort: '-updatedAt', slug: 1, f: ['slug', 'title', 'level', 'summary', 'eligibility', 'curriculum', 'fees', ...seoF] },
   post: { m: Post, roles: ['EDITOR'], sort: '-createdAt', slug: 1, f: ['slug', 'title', 'type', 'excerpt', 'body', 'images', ...seoF] },
-  faculty: { m: Faculty, roles: ['EDITOR'], sort: 'name', f: ['name', 'designation', 'bio', 'image', 'published'] },
+  faculty: { m: Faculty, roles: ['EDITOR'], sort: 'order name', f: ['name', 'designation', 'bio', 'image', 'order', 'published'] },
   eventImage: { m: EventImage, roles: ['EDITOR'], sort: 'order -createdAt', f: ['title', 'caption', 'image', 'images', 'order', 'published'] },
   enquiry: { m: Enquiry, roles: ['ADMISSIONS'], sort: '-createdAt', f: ['status', 'notes'], noCreate: 1 },
   user: { m: User, roles: ['ADMIN'], sort: 'email', f: ['email', 'name', 'role'] },
@@ -363,6 +363,7 @@ const mdl = (q, r, n) => { const c = M[q.params.model]; if (!c) return r.status(
 const prep = async (q, create) => {
   const b = q.body || {}, d = pick(b, q.c.f)
   if (q.c.slug && (create || 'slug' in b)) d.slug = slugify(b.slug || b.title)
+  if (q.params.model === 'faculty' && (d.order === '' || d.order === undefined)) d.order = 0
   if (q.params.model === 'eventImage') { if (d.order === '' || d.order === undefined) d.order = 0; if (Array.isArray(d.images) && d.images.length && !d.image) d.image = d.images[0] }
   if (q.params.model === 'user' && b.password) d.passwordHash = await bcrypt.hash(String(b.password), 10)
   return d
