@@ -3,7 +3,7 @@ import { api } from '../api'
 const C = {
   enquiry: { l: 'Enquiries', r: ['ADMISSIONS'] },
   program: { l: 'Programs', r: ['EDITOR'], s: 'title', f: [['title'], ['slug'], ['level', 'select', ['undergrad', 'postgrad', 'short']], ['summary', 'area'], ['eligibility', 'area'], ['curriculum', 'area'], ['fees', 'area'], ['image', 'image'], ['seoTitle'], ['seoDescription'], ['published', 'check']] },
-  post: { l: 'News & Events', r: ['EDITOR'], s: 'title', f: [['title'], ['slug'], ['type', 'select', ['NEWS', 'EVENT', 'NOTICE']], ['excerpt', 'area'], ['body', 'area'], ['image', 'image'], ['seoTitle'], ['seoDescription'], ['published', 'check']] },
+  post: { l: 'News & Events', r: ['EDITOR'], s: 'title', f: [['title'], ['slug'], ['type', 'select', ['NEWS', 'EVENT', 'NOTICE']], ['excerpt', 'area'], ['body', 'area'], ['image', 'image'], ['images', 'images'], ['seoTitle'], ['seoDescription'], ['published', 'check']] },
   faculty: { l: 'Faculty', r: ['EDITOR'], s: 'name', f: [['name'], ['designation'], ['bio', 'area'], ['image', 'image'], ['published', 'check']] },
   eventImage: { l: 'Event Images', r: ['EDITOR'], s: 'title', f: [['title'], ['caption'], ['images', 'images'], ['order'], ['published', 'check']] },
   settings: { l: 'Site settings', r: ['EDITOR'], f: [['announcement'], ['phone'], ['email'], ['address'], ['about', 'area']] },
