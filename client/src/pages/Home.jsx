@@ -95,9 +95,15 @@ export function EventGallery() {
           <Head
             e="Campus Life & Events"
             t="Moments at Lahore Law College"
-            l="Highlights from moot courts, seminars, guest lectures and campus events."
           />
         </View>
+
+        {(current.title || current.caption) && (
+          <div className="ev-caption">
+            {current.title && <h3>{current.title}</h3>}
+            {current.caption && <p>{current.caption}</p>}
+          </div>
+        )}
 
         <div className="ev-stage">
           <AnimatePresence initial={false} mode="sync">
@@ -113,12 +119,6 @@ export function EventGallery() {
               }}
             >
               <img src={current.image} alt={current.title || 'College event'} />
-              {(current.title || current.caption) && (
-                <div className="ev-caption">
-                  {current.title && <h3>{current.title}</h3>}
-                  {current.caption && <p>{current.caption}</p>}
-                </div>
-              )}
             </motion.div>
           </AnimatePresence>
 
